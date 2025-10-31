@@ -1,0 +1,71 @@
+{
+  "mcpServers": {
+    "postgresql_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:postgresql://localhost:5432/testdb",
+        "-u",
+        "postgres"
+      ],
+      "env": {
+        "JDBC_PASSWORD": "${POSTGRES_PASSWORD}"
+      }
+    },
+    "mysql_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:mysql://localhost:3306/testdb",
+        "-u",
+        "root"
+      ],
+      "env": {
+        "JDBC_PASSWORD": "${MYSQL_PASSWORD}"
+      }
+    },
+    "oracle_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:oracle:thin:@//localhost:1521/ORCLPDB",
+        "-u",
+        "system"
+      ],
+      "env": {
+        "JDBC_PASSWORD": "${ORACLE_PASSWORD}"
+      }
+    },
+    "db2_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:db2://localhost:50000/testdb",
+        "-u",
+        "db2inst1"
+      ],
+      "env": {
+        "JDBC_PASSWORD": "${DB2_PASSWORD}"
+      }
+    },
+    "sqlserver_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:sqlserver://localhost:1433;databaseName=testdb;encrypt=false",
+        "-u",
+        "sa"
+      ],
+      "env": {
+        "JDBC_PASSWORD": "${SQLSERVER_PASSWORD}"
+      }
+    },
+    "sqlite_dev": {
+      "command": "jbang",
+      "args": [
+        "jdbc@quarkiverse/quarkus-mcp-servers",
+        "jdbc:sqlite:/home/user/testdata/test.db"
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # TestDataFactory API Service
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: testdata-factory-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./src:/app/src
+    environment:
+      - METADATA_CONNECTION_STRING=/data/testdata.duckdb
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LOG_LEVEL=INFO
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - testdata-network
+
+  # Redis for task queue
+  redis:
+    image: redis:7-alpine
+    container_name: testdata-factory-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - testdata-network
+
+  # Celery worker for async generation
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: testdata-factory-worker
+    command: celery -A testdata_factory.tasks worker --loglevel=info
+    volumes:
+      - ./data:/data
+      - ./src:/app/src
+    environment:
+      - METADATA_CONNECTION_STRING=/data/testdata.duckdb
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - testdata-network
+
+  # PostgreSQL (optional, for testing)
+  postgres:
+    image: postgres:15-alpine
+    container_name: testdata-factory-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=testdb
+      - POSTGRES_USER=testuser
+      - POSTGRES_PASSWORD=testpass
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - testdata-network
+
+volumes:
+  redis-data:
+  postgres-data:
+
+networks:
+  testdata-network:
+    driver: bridge
