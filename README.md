@@ -14,7 +14,8 @@
 - **💾 Generate in Place**: Write data directly to your databases, not a central repository
 - **🧠 Intelligent Context**: Use AI to understand implicit relationships and business rules
 - **👨‍💻 Developer-First**: CLI, SDK, and API for seamless CI/CD integration
-- **🌐 Multi-Database Support**: PostgreSQL, MySQL, Oracle, DB2, SQL Server
+- **🌐 Multi-Database Support**: PostgreSQL, MySQL, Oracle, DB2, SQL Server, and 50+ more via MCP JDBC
+- **🔌 MCP Integration**: Universal database connectivity through Model Context Protocol
 
 ## 🚀 Quick Start
 
@@ -69,6 +70,63 @@ docker-compose up -d
 # API will be available at http://localhost:8000
 # Visit http://localhost:8000/docs for API documentation
 ```
+
+## 🔌 MCP JDBC Integration (Recommended)
+
+TestDataFactory integrates with the **Quarkus MCP JDBC Server** to provide universal database connectivity through the Model Context Protocol. This enables Claude to directly analyze your database schemas and help generate templates.
+
+### Supported Databases via MCP
+
+- ✅ **PostgreSQL** - All versions
+- ✅ **MySQL / MariaDB** - All versions
+- ✅ **Oracle Database** - 11g, 12c, 18c, 19c, 21c, 23c
+- ✅ **IBM DB2** - LUW, z/OS, i (AS/400)
+- ✅ **Microsoft SQL Server** - 2012+
+- ✅ **SQLite** - All versions
+- ✅ **And 50+ more JDBC-compatible databases**
+
+### Quick MCP Setup
+
+1. **Install JBang:**
+   ```bash
+   curl -Ls https://sh.jbang.dev | bash -s - app setup
+   ```
+
+2. **Configure Claude Desktop** (`claude_desktop_config.json`):
+   ```json
+   {
+     "mcpServers": {
+       "my_database": {
+         "command": "jbang",
+         "args": [
+           "jdbc@quarkiverse/quarkus-mcp-servers",
+           "jdbc:postgresql://localhost:5432/testdb",
+           "-u", "postgres"
+         ],
+         "env": {
+           "JDBC_PASSWORD": "${DB_PASSWORD}"
+         }
+       }
+     }
+   }
+   ```
+
+3. **Ask Claude to analyze your database:**
+   ```
+   "Connect to my_database and create a TestDataFactory template
+   for tables: customers, orders, order_items"
+   ```
+
+### Benefits
+
+- **Universal Support** - Works with any JDBC-compatible database
+- **AI-Powered Analysis** - Claude analyzes schemas intelligently
+- **Interactive Design** - Conversational template creation
+- **No Driver Management** - JDBC drivers auto-downloaded
+
+📚 **[Complete MCP Integration Guide →](docs/MCP_JDBC_INTEGRATION.md)**
+
+📝 **[Example Configurations →](examples/mcp_configs/)**
 
 ## 📖 Documentation
 
