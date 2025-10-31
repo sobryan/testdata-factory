@@ -8,8 +8,7 @@ See docs/MCP_JDBC_INTEGRATION.md for setup instructions.
 """
 
 import json
-import subprocess
-from typing import Any, Optional
+from typing import Any
 
 from .base import DatabaseConnector
 
@@ -43,7 +42,7 @@ class MCPConnector(DatabaseConnector):
         username: str,
         password: str,
         mcp_server_command: str = "jbang",
-        mcp_server_args: Optional[list[str]] = None,
+        mcp_server_args: list[str] | None = None,
     ):
         """
         Initialize MCP connector.
@@ -56,7 +55,7 @@ class MCPConnector(DatabaseConnector):
             mcp_server_args: Additional arguments for MCP server
         """
         # Create a minimal DatabaseConnection for compatibility
-        from ..api.models import DatabaseConnection, DatasourceType
+        from ..api.models import DatabaseConnection
 
         # Try to infer datasource type from JDBC URL
         datasource_type = self._infer_datasource_type(jdbc_url)
@@ -243,7 +242,7 @@ class MCPConnector(DatabaseConnector):
             query = f"SELECT * FROM {table_name} LIMIT {limit}"
             result = self.execute_sql(query)
             columns = result.keys()
-            return [dict(zip(columns, row)) for row in result]
+            return [dict(zip(columns, row, strict=False)) for row in result]
 
         raise NotImplementedError(
             f"MCP data sampling not yet implemented. "
